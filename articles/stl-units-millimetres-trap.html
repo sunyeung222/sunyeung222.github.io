@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The STL Units Trap: Millimetres, Metres and Microns | MeshQA</title>
+<meta name="description" content="STL files carry no units. How metre, micron and inch exports silently break dental prints, and the dimension sanity checks that catch them in seconds.">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#1a1a1a;background:#fafafa;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:40px 20px}nav{font-size:.95rem;margin-bottom:24px}
+h1{font-size:1.8rem;line-height:1.3}h2{margin-top:1.6em}code{background:#eee;padding:1px 5px;border-radius:4px}
+footer{color:#666;font-size:.9rem;margin-top:40px;border-top:1px solid #e3e3e3;padding-top:16px}a{color:#0b5cad}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">MeshQA</a> · <a href="index.html">Articles</a></nav>
+<h1>The STL Units Trap: Millimetres, Metres and Microns</h1>
+<p>Here is a fact that surprises almost everyone once: <strong>the STL format does not store units</strong>. A coordinate of <code>70.0</code> in the file is just a number. Your slicer assumes millimetres because dental software almost always works in millimetres — but the program that wrote the file might have been thinking in metres, inches, or microns. The mesh will be perfectly watertight, beautifully detailed, and exactly 1,000 times too small.</p>
+
+<h2>The three classic scale errors</h2>
+<h3>Metres read as millimetres (1000x too small)</h3>
+<p>General-purpose CAD and some scanning pipelines work in metres. Export a 70&nbsp;mm dental arch and the file contains numbers around <code>0.07</code>. Opened as millimetres, the model is smaller than a grain of sand. Most slicers warn or auto-scale — and auto-scale is its own hazard, because it may scale to fit the build plate rather than to the true size.</p>
+<h3>Microns read as millimetres (1000x too large)</h3>
+<p>Some metrology and research tools export microns. The same arch now measures <code>70,000</code> units. The slicer shows a model the size of a building; the operator scales by 0.1% by eye or by guess, and now the part is approximately right — which in orthodontics means wrong.</p>
+<h3>Inches read as millimetres (25.4x too small)</h3>
+<p>The subtle one. A model designed in inches arrives at 2.76 units across instead of 70. It is big enough to look plausible on screen, small enough to print quickly, and wrong enough to be useless. SketchUp, notably, works in inches internally, which is why MeshQA's SketchUp extension converts selection geometry to millimetres explicitly and says so in the report.</p>
+
+<h2>Why "it looked right on screen" proves nothing</h2>
+<p>Every viewer zooms to fit. A 0.07-unit arch and a 70,000-unit arch look identical after zoom-to-fit, and both slice without complaint if the software silently rescales. The only reliable evidence is the numeric bounding box compared against what the part should measure. Dental work gives you strong priors: a full arch is roughly 50–80&nbsp;mm across, a single crown about 8–12&nbsp;mm, an insole 220–300&nbsp;mm long. If the numbers are off by a clean factor of 25.4 or 1,000, you have found a units error, not a design change.</p>
+
+<h2>Checks that take seconds</h2>
+<ol>
+<li><strong>Print the dimensions in every QA report.</strong> MeshQA flags a largest dimension above 500 file-units ("microns exported as mm?") or below 1 ("metres exported as mm?") automatically. Treat those warnings as stop signs, not noise.</li>
+<li><strong>State the assumed unit in writing.</strong> A report that says "Assumed unit: mm (STL is unitless; verify before printing)" forces the conversation at the right moment — before the print, not after.</li>
+<li><strong>Never auto-scale silently.</strong> If a file needs rescaling, record the factor and the reason in the production manifest. A factor of exactly 25.4 or 1000 is a units fix; any other factor is a design change and needs approval.</li>
+<li><strong>Check volume plausibility too.</strong> Volume scales with the cube of the linear factor, so a units error that slips past a dimension glance produces absurd resin-consumption estimates — another chance to catch it.</li>
+</ol>
+<p>Units errors are embarrassing precisely because they are preventable with one numeric comparison. Build that comparison into your intake checklist and this entire failure class disappears from your lab.</p>
+<footer>
+<p>MeshQA · Engineering QA utilities, not medical devices. Articles are written with AI assistance and reviewed for technical accuracy. Support: kangyang640@gmail.com</p>
+</footer>
+</main>
+</body>
+</html>
+</atem:invoke>
+</atem:function_calls>

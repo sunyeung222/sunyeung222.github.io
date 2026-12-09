@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What "Watertight" Means for a Dental STL — and How to Check It | MeshQA</title>
+<meta name="description" content="A watertight STL has no boundary or non-manifold edges. What that means in practice for dental aligner and insole printing, and how to verify it before you print.">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#1a1a1a;background:#fafafa;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:40px 20px}nav{font-size:.95rem;margin-bottom:24px}
+h1{font-size:1.8rem;line-height:1.3}h2{margin-top:1.6em}code{background:#eee;padding:1px 5px;border-radius:4px}
+footer{color:#666;font-size:.9rem;margin-top:40px;border-top:1px solid #e3e3e3;padding-top:16px}a{color:#0b5cad}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">MeshQA</a> · <a href="index.html">Articles</a></nav>
+<h1>What "Watertight" Means for a Dental STL — and How to Check It</h1>
+<p>Every dental lab that prints clear-aligner models, retainers, or orthotic insoles eventually hears the same sentence from a slicer or a printer: <em>the mesh is not watertight</em>. Sometimes the print still succeeds. Sometimes it fails halfway, or worse, it succeeds with a silent defect — a missing patch of surface, a doubled wall, a step where two shells intersect. Understanding what watertightness actually measures takes five minutes and saves a lot of resin.</p>
+
+<h2>The definition, without the maths degree</h2>
+<p>An STL file is a soup of triangles. Each triangle has three edges. In a clean, closed solid, every edge is shared by exactly two triangles: one on each side. That is the whole definition. A mesh is <strong>watertight</strong> when there are no exceptions:</p>
+<ul>
+<li>An edge used by only <strong>one</strong> triangle is a <strong>boundary edge</strong> — there is a hole in the surface there, even if it is too small to see.</li>
+<li>An edge used by <strong>three or more</strong> triangles is a <strong>non-manifold edge</strong> — the surface folds through itself or two solids were merged without a proper union.</li>
+</ul>
+<p>Watertight simply means boundary edges = 0 and non-manifold edges = 0. Nothing more, nothing less. It says nothing about whether the shape is <em>correct</em> — a watertight mesh can still be the wrong size, the wrong tooth, or mirrored. Topology checks and clinical checks are different jobs.</p>
+
+<h2>Why printers care</h2>
+<p>A slicer decides, for every point in space, whether it is inside or outside the part. With a closed surface that question has one answer. With a hole, the answer depends on which direction you approach from, and different slicers guess differently. That is why the same defective file can print fine on one machine and produce a missing wall on another. In aligner production the stakes are practical: a model with a hole near the gingival margin can thermoform into a shell with a weak spot or a sharp edge, and the defect may only be noticed at trimming or, worse, at fitting.</p>
+
+<h2>Where holes come from in dental workflows</h2>
+<p>Intraoral scans are open surfaces by nature — the scanner never sees under the gumline — so every aligner model depends on the CAD software closing the scan into a solid. Holes typically appear at the closure boundary, around scan artifacts, or where two scans were stitched. In insole workflows the equivalent risk is the top surface meeting the side wall: a small gap along the outline is invisible at normal zoom but shows up immediately in an edge count. Boolean operations are the other classic source: subtract a bracket or an attachment and the result can contain non-manifold edges where the cutting solid was tangent to the surface.</p>
+
+<h2>How to check, concretely</h2>
+<p>Do not rely on a visual spin of the model. Count edges. Any mesh QA tool — including the free MeshQA utilities on this site — should report at minimum: triangle count, boundary edges, non-manifold edges, degenerate (zero-area) triangles, number of disconnected shells, dimensions, and volume. Read them in this order:</p>
+<ol>
+<li><strong>Boundary + non-manifold = 0?</strong> If not, the mesh is not watertight; repair or re-export before printing.</li>
+<li><strong>Shells = 1?</strong> Extra shells are usually stray fragments from scanning or booleans. Sometimes they are intentional (a separate attachment), but you should know they are there.</li>
+<li><strong>Dimensions sane?</strong> STL is unitless. A full-arch model should measure tens of millimetres, not 0.07 or 70,000. Unit errors are the most expensive silent failure in digital dentistry.</li>
+<li><strong>Volume positive and plausible?</strong> A negative signed volume usually means inverted normals, which some slicers handle and some do not.</li>
+</ol>
+<p>Make this a gate, not a suggestion: no file reaches the printer queue without a QA line in the production record. Batch-checking a folder of STLs takes seconds; reprinting a tray of aligner models takes hours. The cheapest quality system in a small lab is a checklist that runs before the resin is poured, and watertightness is item one.</p>
+<footer>
+<p>MeshQA · Engineering QA utilities, not medical devices. Articles are written with AI assistance and reviewed for technical accuracy. Support: kangyang640@gmail.com</p>
+</footer>
+</main>
+</body>
+</html>

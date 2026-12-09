@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Pre-Print QA Checklist for Aligner and Insole Labs | MeshQA</title>
+<meta name="description" content="A practical, copyable pre-print quality checklist for small dental and orthotic labs: file intake, mesh QA gates, manifest records and release criteria.">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#1a1a1a;background:#fafafa;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:40px 20px}nav{font-size:.95rem;margin-bottom:24px}
+h1{font-size:1.8rem;line-height:1.3}h2{margin-top:1.6em}code{background:#eee;padding:1px 5px;border-radius:4px}
+footer{color:#666;font-size:.9rem;margin-top:40px;border-top:1px solid #e3e3e3;padding-top:16px}a{color:#0b5cad}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">MeshQA</a> · <a href="index.html">Articles</a></nav>
+<h1>A Pre-Print QA Checklist for Aligner and Insole Labs</h1>
+<p>Small labs rarely fail because of exotic problems. They fail because a file with a hole, a wrong scale, or last week's revision reached the printer on a busy afternoon. A pre-print checklist is the cheapest insurance in digital production: five minutes of verification against hours of reprinting, re-thermoforming, and apologising. Below is the checklist structure we recommend, written so a two-person lab can adopt it without new software.</p>
+
+<h2>1. Intake: is this the right file?</h2>
+<ul>
+<li>Case ID, patient/stage reference and file name match the work order. For staged aligners, confirm the stage number twice — printing stage 14 twice and stage 15 never is a classic.</li>
+<li>File timestamp is newer than the last design revision. If a "final_v3" exists, "final_v2" should not be printable.</li>
+<li>Upper/lower, left/right are labelled in the file name <em>and</em> verified against the geometry (a left insole mirrored is a right insole with extra steps).</li>
+</ul>
+
+<h2>2. Mesh QA gate: is this file printable?</h2>
+<p>Run an automated mesh check and record the numbers, not just a pass stamp:</p>
+<ul>
+<li><strong>Watertight:</strong> boundary edges = 0, non-manifold edges = 0.</li>
+<li><strong>Shells = 1</strong> (or the expected count, if attachments are separate bodies by design).</li>
+<li><strong>Degenerate triangles = 0;</strong> flipped edges = 0; signed volume positive.</li>
+<li><strong>Dimensions</strong> within the plausible range for the part type, in stated units. Arch 50–80&nbsp;mm; insole length matches the ordered size.</li>
+<li><strong>Triangle count</strong> in the expected band. A sudden 10x drop means someone exported a coarse preview mesh; a sudden 10x rise means an un-decimated scan that will slow slicing and may carry scan noise into the part.</li>
+</ul>
+<p>Any failure stops the job at intake, where fixes are cheap. Repairs are logged with before/after counts; a file that needed repair twice goes back to design rather than getting patched a third time.</p>
+
+<h2>3. Print setup: is this job set up correctly?</h2>
+<ul>
+<li>Orientation and supports follow the lab's standard for the part type (aligner models: base down, no supports on anatomy).</li>
+<li>Resin/material batch recorded; expiry checked. Layer height matches the validated profile for that material, not whatever the last job used.</li>
+<li>Nesting: parts labelled on the build plate map so a mixed tray can be sorted without guesswork. Keep a screenshot or plate manifest with the job.</li>
+</ul>
+
+<h2>4. Release: can this part leave?</h2>
+<ul>
+<li>Post-processing completed per SOP: wash, cure, support removal, inspection under light for layer defects, cracks, and uncured resin.</li>
+<li>Fit-critical dimensions spot-checked with calipers against the design (arch width, insole length) and recorded.</li>
+<li>Thermoforming (aligners): sheet type/thickness and forming parameters recorded per batch, since thickness distribution after forming is where fit is won or lost.</li>
+<li>Packaging labelled with case, stage, and date; the manifest row is closed only when the physical part is in the bag.</li>
+</ul>
+
+<h2>Make the record do double duty</h2>
+<p>Keep one row per part in a simple CSV or spreadsheet manifest: case, stage, file, QA counts, printer, material batch, operator, result. Within a month you can answer questions that memory cannot: which scanner produces the most boundary edges, which resin batch correlates with failures, how often repairs happen and why. That is the difference between a lab that has quality <em>events</em> and a lab that has a quality <em>system</em> — and it starts with refusing to print unchecked files.</p>
+<footer>
+<p>MeshQA · Engineering QA utilities, not medical devices. Articles are written with AI assistance and reviewed for technical accuracy. Support: kangyang640@gmail.com</p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boundary, Non-Manifold and Flipped Edges: A Field Guide | MeshQA</title>
+<meta name="description" content="Three edge defects explain most STL print failures. What boundary, non-manifold and flipped edges are, how each arises in dental CAD, and what to do about them.">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#1a1a1a;background:#fafafa;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:40px 20px}nav{font-size:.95rem;margin-bottom:24px}
+h1{font-size:1.8rem;line-height:1.3}h2{margin-top:1.6em}code{background:#eee;padding:1px 5px;border-radius:4px}
+footer{color:#666;font-size:.9rem;margin-top:40px;border-top:1px solid #e3e3e3;padding-top:16px}a{color:#0b5cad}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">MeshQA</a> · <a href="index.html">Articles</a></nav>
+<h1>Boundary, Non-Manifold and Flipped Edges: A Field Guide</h1>
+<p>Mesh repair software loves to report counts without explanations: "1,204 boundary edges, 37 non-manifold edges, 512 flipped edges." Those three numbers describe three different diseases with three different cures. Treating them as one generic "bad mesh" score leads people to run aggressive auto-repair that closes holes by inventing anatomy — exactly what you do not want on a dental model.</p>
+
+<h2>Boundary edges: holes</h2>
+<p>A boundary edge belongs to exactly one triangle. String boundary edges together and they outline the rim of a hole. One boundary loop might be a single missing triangle; thousands usually mean an entire region never got closed — the base of an aligner model, the underside of an insole, the far side of a scan. The count alone does not tell you the hole's size, so pair it with a look at where the loops are. A 3-edge hole on a model base is cosmetic. A 3-edge hole on a cusp tip is a defect that thermoforming will faithfully reproduce.</p>
+<p><strong>Fix:</strong> prefer going back to the CAD step that created the opening (re-close the scan, extend the skirt, redo the boolean) over hole-filling algorithms, which triangulate across the gap with flat patches that ignore curvature. Flat patches on occlusal anatomy change the fit.</p>
+
+<h2>Non-manifold edges: surfaces passing through themselves</h2>
+<p>A non-manifold edge is shared by three or more triangles. Picture two solids merged by simply concatenating their triangle lists: where they intersect, edges end up with too many owners, and the "inside" of the combined shape is ambiguous. Tangential booleans, duplicated surfaces from copy-paste, and internal walls left over from shelling operations all produce this. Slicers may print the internal walls as real material, giving you a part with a hidden membrane inside — a classic cause of aligner models that thermoform with a visible step.</p>
+<p><strong>Fix:</strong> a proper boolean union in CAD, not a mesh-level merge. If the count is small and localised, deleting the offending internal faces can work, but verify afterwards that you have not created boundary edges instead.</p>
+
+<h2>Flipped edges: inconsistent winding</h2>
+<p>Every triangle has a winding order that defines which side is "out". In a consistent mesh, two triangles sharing an edge traverse it in opposite directions. When the same directed edge appears twice, one of the triangles is flipped relative to its neighbour. A handful of flipped edges often comes from scan stitching; a mesh where <em>every</em> edge is flipped has globally inverted normals, which also shows up as a negative signed volume. Flipped patches confuse offsetting and hollowing tools — the software thickens the wall in the wrong direction locally — and can make a model base grow into the teeth instead of away from them.</p>
+<p><strong>Fix:</strong> normal-unification (flood-fill reorientation) in your mesh tool, then re-check. This is the one repair that is safe to automate, because it changes orientation, not geometry.</p>
+
+<h2>A sane triage order</h2>
+<ol>
+<li><strong>Flipped first.</strong> Reorient normals; it is lossless and sometimes makes the other counts easier to interpret.</li>
+<li><strong>Non-manifold second.</strong> Usually a modelling error; fix at the source.</li>
+<li><strong>Boundary last, and sceptically.</strong> Ask why the hole exists before filling it. In dental work the honest answer is often "the scan never captured that area," and the correct fix is a rescan or a CAD closure that a technician has looked at — not an algorithm's guess.</li>
+</ol>
+<p>Record the three counts before and after repair in your production manifest. Over a few weeks those numbers become a fingerprint of your pipeline: if boundary edges spike on one scanner or one operator's exports, you have found a training issue, not a printing issue. That is the real value of edge counts — not passing a single file, but seeing the process.</p>
+<footer>
+<p>MeshQA · Engineering QA utilities, not medical devices. Articles are written with AI assistance and reviewed for technical accuracy. Support: kangyang640@gmail.com</p>
+</footer>
+</main>
+</body>
+</html>

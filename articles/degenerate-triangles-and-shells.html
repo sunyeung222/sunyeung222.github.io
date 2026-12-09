@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Degenerate Triangles and Extra Shells: Small Counts, Real Failures | MeshQA</title>
+<meta name="description" content="Zero-area triangles and disconnected shells look harmless in a QA report. Why they break offsets, hollowing and thermoforming — and how to clean them safely.">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#1a1a1a;background:#fafafa;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:40px 20px}nav{font-size:.95rem;margin-bottom:24px}
+h1{font-size:1.8rem;line-height:1.3}h2{margin-top:1.6em}code{background:#eee;padding:1px 5px;border-radius:4px}
+footer{color:#666;font-size:.9rem;margin-top:40px;border-top:1px solid #e3e3e3;padding-top:16px}a{color:#0b5cad}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">MeshQA</a> · <a href="index.html">Articles</a></nav>
+<h1>Degenerate Triangles and Extra Shells: Small Counts, Real Failures</h1>
+<p>Two lines in a mesh QA report are easy to shrug at: "degenerate triangles: 214" and "shells: 3". The model looks fine. The slicer accepts it. So why do experienced technicians treat these counts as stop signs? Because both defects are quiet until the moment a downstream operation — offsetting, hollowing, boolean, thermoforming simulation — depends on the mesh being a clean, single solid.</p>
+
+<h2>Degenerate triangles: area zero, trouble nonzero</h2>
+<p>A degenerate triangle has collapsed to a line or a point: two vertices coincide, or all three are collinear. It contributes no surface, but it still participates in edge counting, normal computation (its normal is undefined — a zero vector), and vertex welding. Where do they come from? Decimation pushed too far, scan data with duplicated points, boolean operations that leave sliver faces, and unit conversions that round coordinates until nearby vertices merge.</p>
+<p>The practical damage:</p>
+<ul>
+<li><strong>Offsetting and shelling</strong> use vertex normals averaged from neighbouring faces. Zero-area faces inject garbage into that average, producing spikes or dimples in the offset surface — on an aligner model, a spike becomes a pressure point.</li>
+<li><strong>Repair tools</strong> that weld vertices by tolerance can turn a cluster of degenerates into a non-manifold knot, converting a cosmetic issue into a topological one.</li>
+<li><strong>Volume and area</strong> stay correct, which is exactly why the defect hides: the headline numbers look fine.</li>
+</ul>
+<p>Cleaning is usually safe: delete zero-area faces, then re-check boundary edges, because deleting a degenerate that was bridging two real faces can open a hole. If the count regenerates on every export from the same CAD step, fix the export settings (decimation ratio, coordinate precision) rather than cleaning forever.</p>
+
+<h2>Extra shells: the part you did not design</h2>
+<p>A shell is a connected component of the mesh. One part should be one shell. Extra shells in dental files are typically scan fragments floating near the anatomy, leftover support geometry baked into the export, a duplicated attachment, or the internal surface of a hollowed part exported as its own body. In insole design, a stray shell under the arch can print as a thin wafer that changes the fit and is only discovered when the patient stands on it.</p>
+<p>Not every extra shell is an error. A model with a separately designed attachment, or a two-part insole with a removable post, legitimately has multiple bodies. The QA question is therefore not "shells = 1?" but "shells = the number I expect, and can I name each one?" A good QA report forces that question; a good technician answers it before printing, ideally by viewing each shell isolated and checking its bounding box and volume. A shell with tiny volume and a bounding box far from the anatomy is debris. A shell with real volume inside the anatomy is an internal wall, which is worse.</p>
+
+<h2>A cleanup order that does not create new defects</h2>
+<ol>
+<li><strong>Split shells and identify each.</strong> Delete debris, keep intentional bodies, send internal walls back to design.</li>
+<li><strong>Remove degenerate triangles</strong> on the remaining geometry.</li>
+<li><strong>Re-run the full QA</strong> — boundary, non-manifold, flipped, shells, dimensions, volume — because every cleanup step can disturb the others.</li>
+<li><strong>Log before/after counts.</strong> If a particular scanner, software version, or operator keeps producing degenerates and fragments, that pattern is process data, and fixing the source beats cleaning every file.</li>
+</ol>
+<p>Small counts are not small risks; they are early warnings with numbers attached. Labs that read them that way spend their time designing and printing, not diagnosing why a "fine-looking" file produced a part that does not fit.</p>
+<footer>
+<p>MeshQA · Engineering QA utilities, not medical devices. Articles are written with AI assistance and reviewed for technical accuracy. Support: kangyang640@gmail.com</p>
+</footer>
+</main>
+</body>
+</html>
